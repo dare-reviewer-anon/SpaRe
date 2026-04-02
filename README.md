@@ -1,5 +1,5 @@
 
-# SpaRe: SpaRe: Efficient Multimodal Spatial Reasoning via Spectral Compression and Shared–Residual Factorization
+# SpaRe: Efficient Multimodal Spatial Reasoning via Spectral Compression and Shared–Residual Factorization
 
 This repository contains the implementation of **SpaRe** (Cosine-Compressed Shared–Residual Factorization), built on top of the **Anole** multimodal LLM and the **MVoT** interleaved visual–text reasoning framework.
 
