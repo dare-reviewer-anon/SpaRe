@@ -7,7 +7,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from .config import COSREConfig
+from .config import SpaReConfig
 from .diff_topk import DifferentiableTopK
 from .attention import EfficientAttention  
 
@@ -16,8 +16,8 @@ logger = logging.getLogger(__name__)
 
 
 
-class COSREController(nn.Module):
-    def __init__(self, cfg: COSREConfig):
+class SpaReController(nn.Module):
+    def __init__(self, cfg: SpaReConfig):
         super().__init__()
         self.cfg = cfg
         self.register_buffer("num_routed_steps", torch.zeros(1, dtype=torch.long), persistent=False)
@@ -100,9 +100,9 @@ class COSREController(nn.Module):
         total_hard = cfg.lambda_hard * loss_hard
 
         loss_dict = {
-            "CoSRe_ratio_loss": total_ratio,
-            "CoSRe_soft_loss": total_soft,
-            "CoSRe_hard_loss": total_hard,
+            "SpaRe_ratio_loss": total_ratio,
+            "SpaRe_soft_loss": total_soft,
+            "SpaRe_hard_loss": total_hard,
         }
 
         self._last_losses = loss_dict
@@ -113,10 +113,10 @@ class COSREController(nn.Module):
 
 class ModalityRouter(nn.Module):
     """
-    Thin wrapper around COSREController, so you can easily swap routing logic later.
+    Thin wrapper around SpaReController, so you can easily swap routing logic later.
     """
 
-    def __init__(self, controller: COSREController):
+    def __init__(self, controller: SpaReController):
         super().__init__()
         self.controller = controller
 
@@ -208,11 +208,11 @@ def _find_transformer_blocks(model: nn.Module) -> List[nn.Module]:
     return cands
 
 
-def attach_CoSRe_to_anole(model: nn.Module, controller: COSREController):
+def attach_SpaRe_to_anole(model: nn.Module, controller: SpaReController):
     blocks = _find_transformer_blocks(model)
 
     if not blocks:
-        logger.warning("[COSRE] Could not find Transformer blocks. COSRE disabled.")
+        logger.warning("[SpaRe] Could not find Transformer blocks. SpaRe disabled.")
         return model
 
     num_attn = 0
@@ -233,19 +233,19 @@ def attach_CoSRe_to_anole(model: nn.Module, controller: COSREController):
             else:
                 wrapped = attn
 
-            setattr(wrapped.base_attn, "CoSRe_controller", controller)
-            setattr(wrapped.base_attn, "CoSRe_layer_idx", idx)
+            setattr(wrapped.base_attn, "SpaRe_controller", controller)
+            setattr(wrapped.base_attn, "SpaRe_layer_idx", idx)
 
             setattr(block, attn_attr_name, wrapped)
 
             num_attn += 1
 
     if num_attn == 0:
-        logger.warning("[COSRE] No attention modules found inside blocks.")
+        logger.warning("[SpaRe] No attention modules found inside blocks.")
     else:
-        logger.info(f"[COSRE] Attached controller to {num_attn} attention layers.")
+        logger.info(f"[SpaRe] Attached controller to {num_attn} attention layers.")
 
-    setattr(model, "CoSRe_controller", controller)
-    setattr(model, "CoSRe_enabled", True)
+    setattr(model, "SpaRe_controller", controller)
+    setattr(model, "SpaRe_enabled", True)
 
     return model

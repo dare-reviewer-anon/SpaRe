@@ -18,7 +18,7 @@ def greedy_decode_with_prefix(
 ) -> torch.Tensor:
     
     # 1) Build KV cache from prefix embeddings
-    out = model(inputs_embeds=prefix_embeds, use_cache=True)
+    out = model(inputs_embeds=prefix_embeds, usgit e_cache=True)
     past = out.past_key_values
 
     # 2) Start token (decoder_start_token_id preferred, else BOS)
@@ -75,13 +75,13 @@ class CustomizeSeq2SeqTrainer(Seq2SeqTrainer):
     
     def _get_cosre_controller(self):
         """
-        Lazily create a CoSRe controller. Assumes you placed your modules at:
+        Lazily create a SpaRe controller. Assumes you placed your modules at:
           model_utils/cosre/controller.py
         """
         if hasattr(self, "_cosre_controller") and self._cosre_controller is not None:
             return self._cosre_controller
 
-        from model_utils.cosre.controller import CoSReController, CoSReControllerConfig
+        from model_utils.spare.controller import SpaReController, SpaReControllerConfig
 
         # Infer visual grid (H,W) from image_seq_length
         n_img = int(getattr(self.args, "image_seq_length", 1024))
@@ -94,7 +94,7 @@ class CustomizeSeq2SeqTrainer(Seq2SeqTrainer):
                 "Please set controller cfg.image_hw explicitly."
             )
 
-        cfg = CoSReControllerConfig(
+        cfg = SpaReControllerConfig(
             image_hw=(H, W),
             codec_block_size=int(getattr(self.args, "cosre_block", 8)),
             codec_keep_hw=(int(getattr(self.args, "cosre_keep_h", 4)), int(getattr(self.args, "cosre_keep_w", 4))),
@@ -105,7 +105,7 @@ class CustomizeSeq2SeqTrainer(Seq2SeqTrainer):
             num_heads=int(getattr(self.args, "cosre_heads", 8)),
             fusion_mode=str(getattr(self.args, "cosre_fusion_mode", "scalar")),
         )
-        controller = CoSReController.from_model(self.model, cfg=cfg).to(self.model.device)
+        controller = SpaReController.from_model(self.model, cfg=cfg).to(self.model.device)
         self._cosre_controller = controller
         return controller
 
@@ -192,7 +192,7 @@ class CustomizeSeq2SeqTrainer(Seq2SeqTrainer):
         if prediction_loss_only:
             return (loss, None, None)
 
-        enable_cosre = bool(getattr(self.args, "enable_CoSRe", False))
+        enable_cosre = bool(getattr(self.args, "enable_SpaRe", False))
         if not enable_cosre:
             # fall back to normal HF Seq2SeqTrainer generation path
             return super().prediction_step(model, inputs, prediction_loss_only, ignore_keys=ignore_keys)

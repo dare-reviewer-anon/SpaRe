@@ -25,7 +25,7 @@ module load Miniconda3/23.5.2-0
 # 2. Environment setup
 #############################
 # Use your conda env without conda init
-export PATH=/home/<USER>/.conda/envs/COSRE-env/bin:$PATH
+export PATH=/home/<USER>/.conda/envs/SpaRe-env/bin:$PATH
 export PYTHONNOUSERSITE=1
 
 # HuggingFace / cache
@@ -48,8 +48,8 @@ export CUDA_DEVICE_MAX_CONNECTIONS=1
 # Use 4 GPUs on the node
 export CUDA_VISIBLE_DEVICES=0,1,2,3
 
-# Project root (COSRE / Anole + COSRE training code)
-cd <FS_ROOT>/COSRE
+# Project root (SpaRe / Anole + SpaRe training code)
+cd <FS_ROOT>/SpaRe
 mkdir -p logs
 
 echo "=== Environment check ==="

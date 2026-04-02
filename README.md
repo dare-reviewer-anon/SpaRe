@@ -1,21 +1,21 @@
 
-# CoSRe: Cosine-Compressed Shared–Residual Factorization for Efficient Multimodal Spatial Reasoning
+# SpaRe: SpaRe: Efficient Multimodal Spatial Reasoning via Spectral Compression and Shared–Residual Factorization
 
-This repository contains the implementation of **CoSRe** (Cosine-Compressed Shared–Residual Factorization), built on top of the **Anole** multimodal LLM and the **MVoT** interleaved visual–text reasoning framework.
+This repository contains the implementation of **SpaRe** (Cosine-Compressed Shared–Residual Factorization), built on top of the **Anole** multimodal LLM and the **MVoT** interleaved visual–text reasoning framework.
 
-CoSRe enables **efficient multi-hop multimodal reasoning** by:
+SpaRe enables **efficient multi-hop multimodal reasoning** by:
 - Compressing intermediate visual thoughts in the **cosine domain**
 - Caching **shared semantics once**
 - Preserving **lightweight modality-specific residual evidence**
 
-CoSRe is primarily an **inference-time KV-cache management method**:
+SpaRe is primarily an **inference-time KV-cache management method**:
 - It does **not** modify transformer attention kernels
 - It can be applied **without retraining the backbone**
 
 It includes:
 - A baseline Anole training script (`traino.py`) with DeepSpeed ZeRO-3
-- CoSRe modules (`model_utils/cosre/`) for cosine compression and shared–residual factorization
-- A CoSRe driver (`train_CoSRe.py`) enabling CoSRe decoding during evaluation/prediction
+- SpaRe modules (`model_utils/spare/`) for cosine compression and shared–residual factorization
+- A SpaRe driver (`train_SpaRe.py`) enabling SpaRe decoding during evaluation/prediction
 - Utilities and configs for spatial reasoning benchmarks (Maze / MiniBehavior / FrozenLake)
 
 ---
@@ -25,13 +25,13 @@ It includes:
 At the top level:
 
 ```text
-CoSRe/
+SpaRe/
 ├── cfg/                         # YAML / config files (model, data, deepspeed, etc.)
 ├── model_utils/
-│   ├── cosre/                   # Core CoSRe implementation
+│   ├── cosre/                   # Core SpaRe implementation
 │   │   ├── __init__.py
-│   │   ├── config.py            # CoSReConfig dataclass
-│   │   ├── controller.py        # CoSRe controller (prefix construction)
+│   │   ├── config.py            # SpaReConfig dataclass
+│   │   ├── controller.py        # SpaRe controller (prefix construction)
 │   │   ├── cosine_codec.py      # Blockwise cosine transform + quantization
 │   │   ├── shared_residual.py   # Shared–residual semantic factorization
 │   │   └── hooks.py             # Generation-time hooks (prefix injection)
@@ -41,10 +41,10 @@ CoSRe/
 ├── utils/                       # Common utilities (data loading, evaluation)
 │   └── trainer/
 │       └── CustomizeSeq2SeqTrainer.py
-├── traino.py                    # Baseline Anole training (no CoSRe)
-├── train_CoSRe.py               # CoSRe driver (baseline + CoSRe decoding)
+├── traino.py                    # Baseline Anole training (no SpaRe)
+├── train_SpaRe.py               # SpaRe driver (baseline + SpaRe decoding)
 ├── traino.sh                    # Baseline launcher
-├── train_CoSRe.sh               # CoSRe launcher
+├── train_SpaRe.sh               # SpaRe launcher
 ├── requirements.txt             # Full dependency list
 ├── requirements_clean.txt       # Minimal dependency list
 └── README.md                    # This file
@@ -59,8 +59,8 @@ CoSRe/
 We recommend **conda** with **Python 3.10**.
 
 ```bash
-conda create -n CoSRe python=3.10 -y
-conda activate CoSRe
+conda create -n SpaRe python=3.10 -y
+conda activate SpaRe
 
 pip install torch==2.4.0
 pip install -r requirements.txt --user
@@ -126,7 +126,7 @@ ${DATA_ROOT}/interleaved_maze/
 
 ---
 
-## 4. Step 1 – Baseline Anole Training (No CoSRe)
+## 4. Step 1 – Baseline Anole Training (No SpaRe)
 
 ```bash
 torchrun --nproc_per_node=4 traino.py \
@@ -154,12 +154,12 @@ outputs/anole7b_zero3_4gpusoutput/
 
 ---
 
-## 5. Step 2 – CoSRe Evaluation / Prediction
+## 5. Step 2 – SpaRe Evaluation / Prediction
 
-Enable CoSRe during inference:
+Enable SpaRe during inference:
 
 ```bash
-torchrun --nproc_per_node=4 train_CoSRe.py \
+torchrun --nproc_per_node=4 train_SpaRe.py \
   --model anole \
   --data interleaved_maze \
   --data_dir ${DATA_ROOT} \
@@ -173,7 +173,7 @@ torchrun --nproc_per_node=4 train_CoSRe.py \
   --report_to none \
   --model_ckpt outputs/anole7b_zero3_4gpusoutput \
   --load_last_checkpoint \
-  --enable_CoSRe \
+  --enable_SpaRe \
   --cosre_block 8 \
   --cosre_keep_h 4 \
   --cosre_keep_w 4 \
@@ -181,10 +181,10 @@ torchrun --nproc_per_node=4 train_CoSRe.py \
   --cosre_base_delta 0.5
 ```
 
-### CoSRe-specific flags
+### SpaRe-specific flags
 
-* `--enable_CoSRe`
-  Enable CoSRe decoding.
+* `--enable_SpaRe`
+  Enable SpaRe decoding.
 
 * `--cosre_block`
   Cosine block size `b`.

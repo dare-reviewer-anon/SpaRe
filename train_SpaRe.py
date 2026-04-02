@@ -1,4 +1,4 @@
-# train_CoSRe.py
+# train_SpaRe.py
 import os
 import logging
 import argparse
@@ -119,13 +119,13 @@ def init_training_args(args):
     if ds_cfg is not None and os.path.exists(ds_cfg):
         training_args.deepspeed = ds_cfg
 
-    # ===== CoSRe flags saved into training_args (for CustomizeSeq2SeqTrainer) =====
-    training_args.enable_CoSRe = bool(args.enable_CoSRe)
-    training_args.cosre_block = int(args.cosre_block)
-    training_args.cosre_keep_h = int(args.cosre_keep_h)
-    training_args.cosre_keep_w = int(args.cosre_keep_w)
-    training_args.cosre_slots = int(args.cosre_slots)
-    training_args.cosre_base_delta = float(args.cosre_base_delta)
+    # ===== SpaRe flags saved into training_args (for CustomizeSeq2SeqTrainer) =====
+    training_args.enable_SpaRe = bool(args.enable_SpaRe)
+    training_args.spare_block = int(args.spare_block)
+    training_args.spare_keep_h = int(args.spare_keep_h)
+    training_args.spare_keep_w = int(args.spare_keep_w)
+    training_args.spare_slots = int(args.spare_slots)
+    training_args.spare_base_delta = float(args.spare_base_delta)
 
     # Report-to: disable if requested
     if args.report_to in [None, "", "none", "None"]:
@@ -157,7 +157,7 @@ def main():
     parser.add_argument("--decoder_type", type=str, default="anole")
     parser.add_argument("--input_format", type=str, default="anole")
     parser.add_argument("--image_seq_length", type=int, default=1024)
-    parser.add_argument("--note", type=str, default="cosre-")
+    parser.add_argument("--note", type=str, default="spare-")
 
     # stage flags
     parser.add_argument("--do_train", action="store_true")
@@ -190,13 +190,13 @@ def main():
     # perceptual loss
     parser.add_argument("--no_perceptual_loss", action="store_true")
 
-    # ===== CoSRe inference-time params =====
-    parser.add_argument("--enable_CoSRe", action="store_true")
-    parser.add_argument("--cosre_block", type=int, default=8)
-    parser.add_argument("--cosre_keep_h", type=int, default=4)
-    parser.add_argument("--cosre_keep_w", type=int, default=4)
-    parser.add_argument("--cosre_slots", type=int, default=32)
-    parser.add_argument("--cosre_base_delta", type=float, default=0.5)
+    # ===== SpaRe inference-time params =====
+    parser.add_argument("--enable_SpaRe", action="store_true")
+    parser.add_argument("--spare_block", type=int, default=8)
+    parser.add_argument("--spare_keep_h", type=int, default=4)
+    parser.add_argument("--spare_keep_w", type=int, default=4)
+    parser.add_argument("--spare_slots", type=int, default=32)
+    parser.add_argument("--spare_base_delta", type=float, default=0.5)
 
     args = parser.parse_args()
 
@@ -267,7 +267,7 @@ def main():
     if is_rank0():
         print(f"generation_max_new_tokens: {training_args.generation_max_new_tokens}")
 
-    # ===== CoSRe stopping criteria for anole =====
+    # ===== SpaRe stopping criteria for anole =====
     kwargs = {}
     if args.model == "anole":
         kwargs["multimodal_generation_mode"] = "interleaved-text-image"
@@ -297,12 +297,12 @@ def main():
     )
 
     if is_rank0():
-        print("CoSRe Trainer built successfully.")
-        if training_args.enable_CoSRe:
+        print("SpaRe Trainer built successfully.")
+        if training_args.enable_SpaRe:
             print(
-                f"CoSRe enabled for eval/predict: block={training_args.cosre_block}, "
-                f"keep=({training_args.cosre_keep_h},{training_args.cosre_keep_w}), "
-                f"slots={training_args.cosre_slots}, delta={training_args.cosre_base_delta}"
+                f"SpaRe enabled for eval/predict: block={training_args.spare_block}, "
+                f"keep=({training_args.spare_keep_h},{training_args.spare_keep_w}), "
+                f"slots={training_args.spare_slots}, delta={training_args.spare_base_delta}"
             )
 
     # resume checkpoint (training)
@@ -324,7 +324,7 @@ def main():
 
     # ===== Eval =====
     if args.do_eval:
-        # CoSRe benefits require cache ON during generation
+        # SpaRe benefits require cache ON during generation
         set_model_cache(trainer.model, use_cache=True)
 
         logger.info("*** Evaluate ***")

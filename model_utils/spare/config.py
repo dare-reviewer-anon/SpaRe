@@ -4,7 +4,7 @@ from typing import Optional, Tuple
 
 
 @dataclass
-class CoSReConfig:
+class SpaReConfig:
    
     hidden_size: Optional[int] = None
     num_layers: Optional[int] = None
@@ -32,4 +32,4 @@ class CoSReConfig:
 
     prefix_kappa: int = 0
 
-    enable_cosre: bool = False
+    enable_spare: bool = False
